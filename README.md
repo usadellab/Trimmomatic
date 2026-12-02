@@ -11,6 +11,9 @@ A Java-based processing and trimming tool for Illumina NGS sequencing data, deve
 
 - [Quick Start](#quick-start)
   - [Installation](#installation)
+    - [Homebrew](#homebrew)
+    - [Direct download](#direct-download)
+    - [Build from source](#build-from-source)
   - [Simplified Invocation (v0.41+)](#simplified-invocation-v041)
     - [Note for HPC users](#note-for-hpc-users-sge-slurm-lsf-pbs)
   - [Paired End](#paired-end)
@@ -33,7 +36,26 @@ A Java-based processing and trimming tool for Illumina NGS sequencing data, deve
 
 ### Installation
 
-The easiest option is to download a binary release zip, and unpack it somewhere convenient. You'll need to modify the example command lines below to reference the trimmomatic JAR file and the location of the adapter fasta files.
+#### Homebrew
+
+If you've installed [Homebrew](https://brew.sh), getting started with Trimmomatic is easy. Run the following command to set it up:
+
+`brew install trimmomatic`
+
+#### Direct download
+
+If you prefer to handle the setup yourself, download a binary from the releases page and unpack it somewhere convenient. You'll need to modify the example commands shown below to reference the Trimmomatic JAR file and the location of the adapter [fasta](https://en.wikipedia.org/wiki/FASTA_format) files.
+
+
+#### Build from source
+
+You may also choose to compile Trimmomatic from source. You will need a Java Development Kit (JDK 25 or higher) and Apache Maven.
+
+Clone the repository, change into the top-level directory, and build using the following Maven command:
+
+```bash
+mvn clean package
+```
 
 ### Simplified Invocation (v0.41+)
 
@@ -120,18 +142,6 @@ LEADING:3 TRAILING:3 SLIDINGWINDOW:4:15 MINLEN:36
 
 <a href="https://denbi.de"><img src="https://www.denbi.de/templates/nbimaster/img/denbi-logo-color.svg" width="30%"></a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://elixir-europe.org"><img src="https://raw.githubusercontent.com/elixir-europe/rdmkit/master/assets/img/elixir_logo_inverted.svg" width="15%"></a><br>
 This software is provided as a service by the German Network for Bioinformatics Infrastructure (de.NBI). As the German node for ELIXIR, de.NBI contributes services like this one to a pan-European infrastructure for life science data. Together, de.NBI and ELIXIR offer a coordinated portfolio of resources — including databases, software, training, and cloud computing — to make it easier for scientists in academia and industry to find and share data, exchange expertise, and establish best practices.
-
----
-
-## Build from Source
-
-To build Trimmomatic from source, you will need a Java Development Kit (JDK 25 or higher) and Apache Maven.
-
-Clone the repository, change into the top-level directory, and build using the following Maven command:
-
-```bash
-mvn clean package
-```
 
 ---
 
