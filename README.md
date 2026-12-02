@@ -11,8 +11,8 @@ A Java-based processing and trimming tool for Illumina NGS sequencing data, deve
 
 - [Quick Start](#quick-start)
   - [Installation](#installation)
-    - [Homebrew](#homebrew)
     - [Direct download](#direct-download)
+    - [Homebrew](#homebrew)
     - [Build from source](#build-from-source)
   - [Simplified Invocation (v0.41+)](#simplified-invocation-v041)
     - [Note for HPC users](#note-for-hpc-users-sge-slurm-lsf-pbs)
@@ -36,20 +36,19 @@ A Java-based processing and trimming tool for Illumina NGS sequencing data, deve
 
 ### Installation
 
+#### Direct download
+
+Download a binary release ZIP from the releases page and unpack it somewhere convenient. You'll need to modify the example commands shown below to reference the Trimmomatic JAR file and the location of the adapter [fasta](https://en.wikipedia.org/wiki/FASTA_format) files.
+
 #### Homebrew
 
-If you've installed [Homebrew](https://brew.sh), getting started with Trimmomatic is easy. Run the following command to set it up:
+If you use [Homebrew](https://brew.sh), install Trimmomatic with:
 
 `brew install trimmomatic`
 
-#### Direct download
-
-If you prefer to handle the setup yourself, download a binary from the releases page and unpack it somewhere convenient. You'll need to modify the example commands shown below to reference the Trimmomatic JAR file and the location of the adapter [fasta](https://en.wikipedia.org/wiki/FASTA_format) files.
-
-
 #### Build from source
 
-You may also choose to compile Trimmomatic from source. You will need a Java Development Kit (JDK 25 or higher) and Apache Maven.
+You may also compile Trimmomatic from source. You will need a Java Development Kit (JDK 25 or higher) and Apache Maven.
 
 Clone the repository, change into the top-level directory, and build using the following Maven command:
 
