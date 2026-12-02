@@ -11,6 +11,8 @@ A Java-based processing and trimming tool for Illumina NGS sequencing data, deve
 
 - [Quick Start](#quick-start)
   - [Installation](#installation)
+    - [Direct download](#direct-download)
+    - [Homebrew](#homebrew)
   - [Simplified Invocation (v0.41+)](#simplified-invocation-v041)
     - [Note for HPC users](#note-for-hpc-users-sge-slurm-lsf-pbs)
   - [Paired End](#paired-end)
@@ -33,7 +35,15 @@ A Java-based processing and trimming tool for Illumina NGS sequencing data, deve
 
 ### Installation
 
+#### Direct download
+
 The easiest option is to download a binary release zip, and unpack it somewhere convenient. You'll need to modify the example command lines below to reference the trimmomatic JAR file and the location of the adapter fasta files.
+
+#### Homebrew
+
+If you use [Homebrew](https://brew.sh), install Trimmomatic with:
+
+`brew install trimmomatic`
 
 ### Simplified Invocation (v0.41+)
 
