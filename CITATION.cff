@@ -1,0 +1,64 @@
+cff-version: 1.2.0
+message: "If you use Trimmomatic in your research, please cite the preferred-citation below. For all versions, also cite the original 2014 publication listed under references."
+title: Trimmomatic
+abstract: "A flexible read trimming tool for Illumina and long-read NGS data."
+type: software
+version: "0.42"
+license: GPL-3.0
+repository-code: "https://github.com/usadellab/Trimmomatic"
+authors:
+  - family-names: Beier
+    given-names: Sebastian
+    orcid: "https://orcid.org/0000-0002-2177-8781"
+  - family-names: Bolger
+    given-names: "Anthony M."
+  - family-names: Bolger
+    given-names: "Marie E."
+    orcid: "https://orcid.org/0000-0001-6335-1578"
+  - family-names: Schwacke
+    given-names: Rainer
+    orcid: "https://orcid.org/0009-0009-9644-1399"
+  - family-names: Usadel
+    given-names: Björn
+    orcid: "https://orcid.org/0000-0003-0921-8041"
+
+preferred-citation:
+  type: article
+  title: "Trimmomatic: a decade of feature-rich, high-performance NGS read preprocessing"
+  authors:
+    - family-names: Beier
+      given-names: Sebastian
+      orcid: "https://orcid.org/0000-0002-2177-8781"
+    - family-names: Bolger
+      given-names: "Anthony M."
+    - family-names: Bolger
+      given-names: "Marie E."
+      orcid: "https://orcid.org/0000-0001-6335-1578"
+    - family-names: Schwacke
+      given-names: Rainer
+      orcid: "https://orcid.org/0009-0009-9644-1399"
+    - family-names: Usadel
+      given-names: Björn
+      orcid: "https://orcid.org/0000-0003-0921-8041"
+  journal: Bioinformatics
+  year: 2026
+  doi: 10.1093/bioinformatics/btag331
+
+references:
+  - type: article
+    title: "Trimmomatic: a flexible trimmer for Illumina sequence data"
+    authors:
+      - family-names: Bolger
+        given-names: "Anthony M."
+      - family-names: Lohse
+        given-names: Marc
+      - family-names: Usadel
+        given-names: Björn
+        orcid: "https://orcid.org/0000-0003-0921-8041"
+    journal: Bioinformatics
+    volume: 30
+    issue: 15
+    start: 2114
+    end: 2120
+    year: 2014
+    doi: 10.1093/bioinformatics/btu170
