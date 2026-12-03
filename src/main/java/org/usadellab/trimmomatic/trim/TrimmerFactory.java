@@ -65,6 +65,30 @@ public class TrimmerFactory {
 		if (trimmerName.equals("TOPHRED64"))
 			return new ToPhred64Trimmer(args);
 
+		if (trimmerName.equals("MAXAMBIG"))
+			return new MaxAmbigTrimmer(args);
+
+		if (trimmerName.equals("POLYX"))
+			return new PolyXTrimmer(args);
+
+		if (trimmerName.equals("LOWCOMPLEXITY"))
+			return new LowComplexityTrimmer(args);
+
+		if (trimmerName.equals("UMIEXTRACT"))
+			return new UmiExtractTrimmer(args);
+
+		if (trimmerName.equals("UMISPLIT"))
+			return new UmiSplitTrimmer(args);
+
+		if (trimmerName.equals("UMIDROPLETCORRECT"))
+			return new UmiDropletCorrectTrimmer(args);
+
+		if (trimmerName.equals("UMIRHAPSODYCORRECT"))
+			return new UmiRhapsodyCorrectTrimmer(args);
+
+		if (trimmerName.equals("LONGREADTRIM"))
+			return new LongReadTrimmer(args);
+
 		throw new RuntimeException("Unknown trimmer: " + trimmerName);
 	}
 }

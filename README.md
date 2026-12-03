@@ -13,7 +13,6 @@ A Java-based processing and trimming tool for Illumina NGS sequencing data, deve
   - [Installation](#installation)
     - [Direct download](#direct-download)
     - [Homebrew](#homebrew)
-    - [Build from source](#build-from-source)
   - [Simplified Invocation (v0.41+)](#simplified-invocation-v041)
     - [Note for HPC users](#note-for-hpc-users-sge-slurm-lsf-pbs)
   - [Paired End](#paired-end)
@@ -38,7 +37,7 @@ A Java-based processing and trimming tool for Illumina NGS sequencing data, deve
 
 #### Direct download
 
-Download a binary release ZIP from the releases page and unpack it somewhere convenient. You'll need to modify the example commands shown below to reference the Trimmomatic JAR file and the location of the adapter [fasta](https://en.wikipedia.org/wiki/FASTA_format) files.
+The easiest option is to download a binary release zip, and unpack it somewhere convenient. You'll need to modify the example command lines below to reference the trimmomatic JAR file and the location of the adapter fasta files.
 
 #### Homebrew
 
@@ -46,44 +45,34 @@ If you use [Homebrew](https://brew.sh), install Trimmomatic with:
 
 `brew install trimmomatic`
 
-#### Build from source
-
-You may also compile Trimmomatic from source. You will need a Java Development Kit (JDK 25 or higher) and Apache Maven.
-
-Clone the repository, change into the top-level directory, and build using the following Maven command:
-
-```bash
-mvn clean package
-```
-
 ### Simplified Invocation (v0.41+)
 
-For standard cleaning of Illumina data, you can now invoke Trimmomatic with just the input files. Output files will be created in the same folder as the input files and named automatically (appending `.trimmed.fq.gz` for single read files or `.trimmed.paired.fq.gz` & `.trimmed.unpaired.fq.gz` for paired end read files), and standard trimming steps will be applied — `ILLUMINACLIP:TruSeq3-SE-GGGGG.fa:2:30:10` (TruSeq3 single-end adapters plus a polyG sequence for NovaSeq two-colour chemistry) for single-end input, or `ILLUMINACLIP:TruSeq3-PE-2-GGGGG.fa:2:30:10` (TruSeq3 paired-end adapters plus a polyG sequence) for paired-end input — followed by `SLIDINGWINDOW:4:20 MINLEN:36`. This mode also automatically detects and uses all available processor threads.
+For standard cleaning of Illumina data, you can now invoke Trimmomatic with just the input files. Output files will be created in the same folder as the input files and named automatically (appending `.trimmed.fq.gz` for single read files or `.trimmed.paired.fq.gz` & `.trimmed.unpaired.fq.gz` for paired end read files), and standard trimming steps will be applied.  `ILLUMINACLIP:TruSeq3-SE-GGGGG.fa:2:30:10` (TruSeq3 single-end adapters plus a polyG sequence for NovaSeq two-colour chemistry) for single-end input, or `ILLUMINACLIP:TruSeq3-PE-2-GGGGG.fa:2:30:10` (TruSeq3 paired-end adapters plus a polyG sequence) for paired-end input, followed by `SLIDINGWINDOW:4:20 MINLEN:36`. This mode also automatically detects and uses all available processor threads.
 
 ```bash
-java -jar Trimmomatic-0.41.jar input.fq.gz
+java -jar Trimmomatic-0.42.jar input.fq.gz
 ```
 
 or
 
 ```bash
-java -jar Trimmomatic-0.41.jar input_R1.fq.gz input_R2.fq.gz
+java -jar Trimmomatic-0.42.jar input_R1.fq.gz input_R2.fq.gz
 ```
 
 #### Note for HPC users (SGE, SLURM, LSF, PBS)
 
-On HPC nodes where the scheduler does not restrict CPU visibility via cgroups (common on SGE and some SLURM configurations), the JVM and the system C library both report the **full node CPU count** regardless of how many slots were allocated to the job. Simplified invocation uses `availableProcessors()` to set the thread count, which can be the full node count (e.g. 256). This causes the system memory allocator (glibc) to reserve virtual address space proportional to that CPU count (up to 8 × cores × 64 MB per arena), which can exhaust the per-job virtual memory limit (`ulimit -v`) before any reads are processed — even when the node has abundant physical RAM.
+On HPC nodes where the scheduler does not restrict CPU visibility via cgroups (common on SGE and some SLURM configurations), the JVM and the system C library both report the **full node CPU count** regardless of how many slots were allocated to the job. Simplified invocation uses `availableProcessors()` to set the thread count, which can be the full node count (e.g. 256). This causes the system memory allocator (glibc) to reserve virtual address space proportional to that CPU count (up to 8 × cores × 64 MB per arena), which can exhaust the per-job virtual memory limit (`ulimit -v`) before any reads are processed, even when the node has abundant physical RAM.
 
 The recommended fix is to combine `MALLOC_ARENA_MAX=2` (prevents the virtual memory crash) with `-XX:ActiveProcessorCount` (caps the thread count to the allocated slots):
 
 | Scheduler | Recommended invocation |
 |-----------|------------------------|
-| SGE       | `export MALLOC_ARENA_MAX=2`<br>`java -XX:ActiveProcessorCount=$NSLOTS -jar Trimmomatic-0.41.jar R1.fq.gz R2.fq.gz` |
-| SLURM     | `export MALLOC_ARENA_MAX=2`<br>`java -XX:ActiveProcessorCount=$SLURM_CPUS_PER_TASK -jar Trimmomatic-0.41.jar R1.fq.gz R2.fq.gz` |
-| LSF       | `export MALLOC_ARENA_MAX=2`<br>`java -XX:ActiveProcessorCount=$LSB_DJOB_NUMPROC -jar Trimmomatic-0.41.jar R1.fq.gz R2.fq.gz` |
-| PBS/Torque | `export MALLOC_ARENA_MAX=2`<br>`java -XX:ActiveProcessorCount=$NCPUS -jar Trimmomatic-0.41.jar R1.fq.gz R2.fq.gz` |
+| SGE       | `export MALLOC_ARENA_MAX=2`<br>`java -XX:ActiveProcessorCount=$NSLOTS -jar Trimmomatic-0.42.jar R1.fq.gz R2.fq.gz` |
+| SLURM     | `export MALLOC_ARENA_MAX=2`<br>`java -XX:ActiveProcessorCount=$SLURM_CPUS_PER_TASK -jar Trimmomatic-0.42.jar R1.fq.gz R2.fq.gz` |
+| LSF       | `export MALLOC_ARENA_MAX=2`<br>`java -XX:ActiveProcessorCount=$LSB_DJOB_NUMPROC -jar Trimmomatic-0.42.jar R1.fq.gz R2.fq.gz` |
+| PBS/Torque | `export MALLOC_ARENA_MAX=2`<br>`java -XX:ActiveProcessorCount=$NCPUS -jar Trimmomatic-0.42.jar R1.fq.gz R2.fq.gz` |
 
-`MALLOC_ARENA_MAX=2` alone prevents the crash but does not fix the thread count — without `-XX:ActiveProcessorCount`, simplified invocation will still attempt to use the full node CPU count. Memory requirements with the correct thread count: ~8 GiB for single-end, ~16 GiB for paired-end on large datasets.
+`MALLOC_ARENA_MAX=2` alone prevents the crash but does not fix the thread count, without `-XX:ActiveProcessorCount`, simplified invocation will still attempt to use the full node CPU count. Memory requirements with the correct thread count: ~8 GiB for single-end, ~16 GiB for paired-end on large datasets.
 
 Alternatively, use explicit `PE`/`SE` mode with `-threads` set to the allocated slot count, which avoids both issues without needing the JVM flag.
 
@@ -93,12 +82,12 @@ Alternatively, use explicit `PE`/`SE` mode with `-threads` set to the allocated 
 
 With most new data sets you can use gentle quality trimming and adapter clipping.
 
-You often don't need leading and trailing clipping. Also in general setting the `keepBothReads` to `True` can be useful when working with paired end data, you will keep even redundant information but this likely makes your pipelines more manageable. Note the additional `:2` in front of the `True` (for `keepBothReads`) - this is the minimum adapter length in palindrome mode, you can even set this to 1. (Default is a very conservative 8)
+You often don't need leading and trailing clipping. Also in general setting the `keepBothReads` to `True` can be useful when working with paired end data, you will keep even redundant information but this likely makes your pipelines more manageable. Note the additional `:2` in front of the `True` (for `keepBothReads`). This is the minimum adapter length in palindrome mode, you can even set this to 1. (Default is a very conservative 8)
 
 If you have questions please don't hesitate to contact us, this is not necessarily one size fits all. (e.g. RNAseq expression analysis vs DNA assembly).
 
 ```bash
-java -jar Trimmomatic-0.41.jar PE \
+java -jar Trimmomatic-0.42.jar PE \
 input_forward.fq.gz input_reverse.fq.gz \
 output_forward_paired.fq.gz output_forward_unpaired.fq.gz \
 output_reverse_paired.fq.gz output_reverse_unpaired.fq.gz \
@@ -108,7 +97,7 @@ ILLUMINACLIP:TruSeq3-PE.fa:2:30:10:2:True LEADING:3 TRAILING:3 MINLEN:36
 for reference only (less sensitive for adapters):
 
 ```bash
-java -jar Trimmomatic-0.41.jar PE \
+java -jar Trimmomatic-0.42.jar PE \
 input_forward.fq.gz input_reverse.fq.gz \
 output_forward_paired.fq.gz output_forward_unpaired.fq.gz \
 output_reverse_paired.fq.gz output_reverse_unpaired.fq.gz \
@@ -128,7 +117,7 @@ This will perform the following:
 To perform the same steps using a single-ended adapter file, run:
 
 ```bash
-java -jar Trimmomatic-0.41.jar SE \
+java -jar Trimmomatic-0.42.jar SE \
 input.fq.gz \
 output.fq.gz \
 ILLUMINACLIP:TruSeq3-SE.fa:2:30:10 \
@@ -140,7 +129,19 @@ LEADING:3 TRAILING:3 SLIDINGWINDOW:4:15 MINLEN:36
 ## Trimmomatic is a de.NBI & ELIXIR Service
 
 <a href="https://denbi.de"><img src="https://www.denbi.de/templates/nbimaster/img/denbi-logo-color.svg" width="30%"></a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://elixir-europe.org"><img src="https://raw.githubusercontent.com/elixir-europe/rdmkit/master/assets/img/elixir_logo_inverted.svg" width="15%"></a><br>
-This software is provided as a service by the German Network for Bioinformatics Infrastructure (de.NBI). As the German node for ELIXIR, de.NBI contributes services like this one to a pan-European infrastructure for life science data. Together, de.NBI and ELIXIR offer a coordinated portfolio of resources — including databases, software, training, and cloud computing — to make it easier for scientists in academia and industry to find and share data, exchange expertise, and establish best practices.
+This software is provided as a service by the German Network for Bioinformatics Infrastructure (de.NBI). As the German node for ELIXIR, de.NBI contributes services like this one to a pan-European infrastructure for life science data. Together, de.NBI and ELIXIR offer a coordinated portfolio of resources, including databases, software, training, and cloud computing, to make it easier for scientists in academia and industry to find and share data, exchange expertise, and establish best practices.
+
+---
+
+## Build from Source
+
+To build Trimmomatic from source, you will need a Java Development Kit (JDK 25 or higher) and Apache Maven.
+
+Clone the repository, change into the top-level directory, and build using the following Maven command:
+
+```bash
+mvn clean package
+```
 
 ---
 
@@ -200,12 +201,27 @@ java -classpath <path to trimmomatic jar> org.usadellab.trimmomatic.TrimmomaticS
 * `-summary <summaryFile>`: writes a summary of trimming results to a file.
 * `-basein <templateInputFile>`: path to one of the **paired-end** input files; its mate is auto-detected.
 * `-baseout <templateOutputFile>`: template path used to generate the four **paired-end** output files (using the `_1P`, `_1U`, `_2P`, `_2U` suffixes).
-* `-validatePairs`: performs an extra validation step on **paired-end** reads after trimming to ensure read pairs are consistent.
+* `-validatePairs`: checks before trimming that the **paired-end** read names match. A mismatch prints a warning for the first failing record only. The run continues and still exits with code 0, so check the log for the warning.
 * `-compressLevel <level>`: sets the compression level for BZIP2/GZ output files (1=fastest, 9=best compression).
 * `-compressStream` | `-compressBlock`: specifies the compression mode. Block compression is the default.
 * `-quiet`: suppresses progress output to the console.
 * `-verbose`: enables detailed reporting of adapter removal statistics when using the ILLUMINACLIP step.
-* `-version`: prints the Trimmomatic version number to the console.
+* `-version`: prints the Trimmomatic version number to the console. When built from a git working tree the output includes the abbreviated commit hash and a `-dirty` suffix if uncommitted changes are present (e.g. `0.42+b49a43e`).
+* `-interleaved` *(PE only)*: treat the single input file as an interleaved FASTQ containing alternating R1 / R2 records. Only one input file is required; the four standard output files are still produced.
+* `-longread` *(SE and PE)*: skip the 10 000-record phred quality-encoding pre-read and assume Phred+33. Recommended for all ONT and PacBio inputs where the pre-read would otherwise read up to 4 MB of data unnecessarily.
+* `-technicalread <1|2>` *(PE only)*: designate one read as the **technical read** (cell barcode / UMI) that must pass through completely untouched. All trimming steps run only on the other (**biological**) read. If the biological read is dropped, both reads are discarded, the technical read **never** appears in the unpaired output file. Use `1` when R1 carries the barcode/UMI (e.g. 10x Genomics, Drop-seq), or `2` when the roles are swapped. Example:
+  ```
+  TrimmomaticPE -technicalread 1 R1.fastq.gz R2.fastq.gz \
+    R1_paired.fastq.gz /dev/null R2_paired.fastq.gz R2_unpaired.fastq.gz \
+    ILLUMINACLIP:adapters/TruSeq3-PE.fa:2:30:10 SLIDINGWINDOW:4:20 MINLEN:30
+  ```
+* `-pe1steps <steps>` / `-pe2steps <steps>` *(PE only, must be given together)*: run an **independent** step list on each mate instead of one shared/symmetric list. Either mate's steps dropping the read drops the **whole pair** - neither mate ever appears in the unpaired output. Generalises `-technicalread` (which only lets the biological side drop the pair) to single-cell layouts where the barcode/UMI mate itself needs a step that can fail a read, e.g. `UMIDROPLETCORRECT`. Give an empty string (`""`) for a mate that should pass through untouched. Mutually exclusive with `-technicalread`, and with giving steps as the trailing step list (steps must live in one place or the other, not both). Example:
+  ```
+  TrimmomaticPE -pe1steps "UMIEXTRACT:28" \
+    -pe2steps "ILLUMINACLIP:adapters/TruSeq3-PE.fa:2:30:10 SLIDINGWINDOW:4:20 MINLEN:20" \
+    R1.fastq.gz R2.fastq.gz \
+    R1_paired.fastq.gz R1_unpaired.fastq.gz R2_paired.fastq.gz R2_unpaired.fastq.gz
+  ```
 
 ---
 
@@ -231,6 +247,14 @@ The current trimming steps are:
 * `MAXLEN`: Drop the read if it is longer than a specified length.
 * `AVGQUAL`: Drop the read if its average quality is below a specified threshold.
 * `BASECOUNT`: Drop the read if the count of a specified base (or bases) is outside a given minimum and maximum.
+* `POLYX`: Trim a homopolymer run from the 3' end; drop the read if it consists entirely of that base.
+* `LOWCOMPLEXITY`: Drop the read if its Shannon entropy (over A/C/G/T frequencies, N excluded) is below a minimum.
+* `UMIEXTRACT`: Extract a UMI from the 5' end and append it to the read name.
+* `UMISPLIT`: Extract a cell barcode and UMI (two separate lengths) from the 5' end and append both to the read name.
+* `UMIDROPLETCORRECT`: Whitelist-correct a cell barcode against a known-good list, then append the corrected barcode and raw UMI to the read name.
+* `UMIRHAPSODYCORRECT`: Whitelist-correct BD Rhapsody's three combinatorial cell label segments, then append the combined barcode and raw UMI to the read name.
+* `MAXAMBIG`: Drop the read if the fraction of N bases exceeds a maximum.
+* `LONGREADTRIM`: Unified long-read adapter trimmer. Clips terminal adapter residuals (5′ and 3′) and splits chimeric reads at internal adapter junctions in a single step, using edit distance (indel-aware) and k-mer seeding. **Single-end mode only.**
 * `TOPHRED33`: Convert quality scores to Phred-33.
 * `TOPHRED64`: Convert quality scores to Phred-64.
 
@@ -285,6 +309,80 @@ Most steps take one or more settings, delimited by `:`.
     * `minCount`: (optional) the minimum number of times the `bases` must appear for the read to be kept.
     * `maxCount`: (optional) the maximum number of times the `bases` are allowed to appear.
 
+* `POLYX:<base>:<minLength>`
+    * `base`: the nucleotide to look for at the 3' end (A, C, G, T, or N).
+    * `minLength`: the minimum run length required to trigger trimming. If the entire read is poly-X, it is dropped.
+    * Example: `POLYX:A:10` trims polyA tails of ≥10 bases; `POLYX:G:10` removes polyG artefacts from two-colour Illumina chemistry.
+
+* `LOWCOMPLEXITY:<minEntropy>`
+    * `minEntropy`: the minimum acceptable Shannon entropy calculated over A/C/G/T base frequencies (N bases are excluded). Entropy ranges from 0.0 (single-base homopolymer) to 2.0 (perfectly uniform ACGT). Reads with entropy **strictly below** the threshold are dropped.
+    * Recommended values: `1.5` to aggressively drop di-nucleotide repeats (e.g. ATAT…); `1.0` to retain them while still dropping homopolymers; `0.5` for a very lenient filter.
+    * Example: `LOWCOMPLEXITY:1.0`
+
+**Name-tagging steps and mate synchronisation:** `UMIEXTRACT`, `UMISPLIT`, `UMIDROPLETCORRECT`, and `UMIRHAPSODYCORRECT` (below) all work by appending a tag to a read's name. When run via `-pe1steps`/`-pe2steps`, whichever tag ends up on the mate you tagged is automatically **mirrored onto the other mate's name too** (both keep their own original name, but gain the identical tag suffix). This matters because the tagged mate is usually the purely-technical one discarded before alignment (e.g. 10x R1) - only the biological mate (R2) survives into a BAM, so a tag living only on the discarded mate's name would be invisible to anything downstream reading it back out of the aligned BAM's QNAME during deduplication or counting.
+
+* `UMIEXTRACT:<length>[:<separator>]`
+    * `length`: the number of bases to extract from the 5' end as the UMI.
+    * `separator`: (optional) the string used to separate the original read name and the UMI tag [default = `_`].
+    * The extracted UMI is appended to the read name as `<separator>UMI:<bases>` and removed from the sequence. For paired-end single-cell protocols (10x Genomics, Drop-seq), apply only to R1.
+    * Example: `UMIEXTRACT:12` → name becomes `@readname_UMI:ACGTACGTACGT`; `UMIEXTRACT:10:__` uses `__` as separator.
+    * Requires the read to have at least 1 base of payload left after the UMI is removed; a read that is exactly `length` bases is dropped. For a droplet platform's fully technical read (e.g. 10x Chromium R1, 100% barcode+UMI, no payload at all), use `UMISPLIT` instead.
+
+* `UMISPLIT:<cbLength>:<umiLength>[:<separator>]`
+    * `cbLength`: the number of bases to extract from the 5' end as the cell barcode.
+    * `umiLength`: the number of bases to extract immediately after the cell barcode as the UMI.
+    * `separator`: (optional) the string used to separate the read name and each tag [default = `_`].
+    * Both are appended to the read name as bare sequences, `<separator><CB bases><separator><UMI bases>` (no "CB:"/"UMI:" labels, so a default last-underscore-delimited name parser can consume this directly), and removed from the sequence. A distinct step from `UMIEXTRACT` rather than an overloaded 2-arg form of it, since `UMIEXTRACT:<length>:<separator>` already uses a 2nd colon-arg for the separator string. Does not whitelist-correct the barcode; see `UMIDROPLETCORRECT` for that.
+    * Unlike `UMIEXTRACT`, no leftover payload is required: a read that is exactly `cbLength + umiLength` bases survives with a zero-length sequence, and is dropped only if shorter than that.
+    * Example: `UMISPLIT:16:12` for 10x Chromium 3' v3 (16bp CB + 12bp UMI); `UMISPLIT:12:8` for classic Drop-seq (12bp CB + 8bp UMI).
+
+* `UMIDROPLETCORRECT:<whitelistFile>:<cbLength>:<umiLength>:<maxMismatch>[:<separator>]`
+    * `whitelistFile`: path to a file of known-good barcodes, one per line, plain text or `.gz`/`.bz2`/`.zip`. May contain colons (e.g. a Windows drive letter) - parsed from the right, so this is safe.
+    * `cbLength`, `umiLength`: as in `UMISPLIT`.
+    * `maxMismatch`: `0` (exact match only) or `1` (also accept a single-substitution match against the whitelist, first hit wins). Values above `1` are rejected - the neighbourhood size grows combinatorially and isn't worth it for a plain Hamming correction.
+    * Combines whitelist correction and header extraction in one step for droplet single-cell platforms where the two always happen together: the barcode is corrected against the whitelist first (dropping the read if no confident match within `maxMismatch`), then the **corrected** barcode and the **raw** UMI are appended to the read name as bare sequences, `<separator><corrected CB bases><separator><raw UMI bases>` (no "CB:"/"UMI:" labels, same convention as `UMISPLIT`), and removed from the sequence.
+    * This is a plain Hamming-distance correction, not a quality- and abundance-weighted Bayesian posterior - expect the same ballpark, not bit-identical numbers against other correction implementations. The UMI is never corrected here; real UMI correction needs reads grouped by (cell, gene) after alignment, which a pre-alignment trimmer doesn't have.
+    * Same length/payload behaviour as `UMISPLIT`: a read exactly `cbLength + umiLength` bases survives with a zero-length sequence.
+    * Example: `UMIDROPLETCORRECT:3M-february-2018.txt.gz:16:12:1` for 10x Chromium 3' v3.
+
+* `UMIRHAPSODYCORRECT:[<beadVersion>:]<whitelistDir>:<maxMismatch>[:<separator>]`
+    * Whitelist-corrects BD Rhapsody's combinatorial cell label (CLS1/CLS2/CLS3) and extracts it plus the raw UMI to the read name as bare sequences, `<separator><combined barcode><separator><UMI>` - same convention as `UMISPLIT`/`UMIDROPLETCORRECT` - removing both from the sequence (any remaining poly-T carryover survives as the new sequence).
+    * `beadVersion`: `V1` (default if omitted) or `ENHANCEDV2`.
+        * `V1`: R1 (0-indexed) is `CLS1(0-9) - L1(9-21, fixed linker) - CLS2(21-30) - L2(30-43, fixed linker) - CLS3(43-52) - UMI(52-60) - poly-T carryover`. Each CLS is one of 96 known sequences. A cumulative offset derived from CLS2 (checked at nominal, then ±1, then ±2) is applied to CLS3 and the UMI as well.
+        * `ENHANCEDV2` (experimental - not validated against real data): R1 is `[prefix inset: 0-3bp] - CLS1(9bp) - L1(~4bp) - CLS2(9bp) - L2(~4bp) - CLS3(9bp) - UMI(8bp) - poly-T carryover`. Each CLS is one of 384 known sequences. CLS1 is searched at inset lengths 0-3 to establish a base offset; CLS2/CLS3/UMI then locate the same way as `V1`, shifted by that offset.
+    * `whitelistDir`: directory containing `CLS1.txt`, `CLS2.txt`, `CLS3.txt` (one sequence per line, plain text; 96 entries each for `V1`, 384 for `ENHANCEDV2`). Not bundled with Trimmomatic - obtain from BD Biosciences.
+    * `maxMismatch`: `0` or `1`, applied independently to each of the three CLS segments.
+    * A read is dropped if shorter than the selected version's full construct, or if any of the three CLS segments has no confident whitelist match within `maxMismatch` at its derived position.
+    * Examples: `UMIRHAPSODYCORRECT:whitelists/rhapsody_v1:1` (defaults to `V1`); `UMIRHAPSODYCORRECT:ENHANCEDV2:whitelists/rhapsody_enhancedv2:1`.
+
+* `MAXAMBIG:<maxFraction>`
+    * `maxFraction`: the maximum allowed fraction of N bases in the read (0.0–1.0). Reads exceeding this fraction are dropped.
+    * Example: `MAXAMBIG:0.1` drops any read with more than 10% N bases.
+
+* `LONGREADTRIM:<fasta>:<maxErrorRate>[:<minOverlap>[:<minFragLen>[:<platform>]]]`
+    * `fasta`: path to a FASTA file containing adapter sequences. Both forward and reverse-complement orientations are loaded automatically.
+    * `maxErrorRate`: the maximum fraction of mismatches allowed in a confirmed adapter match (e.g. `0.10` allows 1 edit per 10 bp). N bases in either the read or the adapter are treated as wildcards.
+    * `minOverlap`: (optional) the minimum number of overlapping bases required to call a **terminal** adapter match [default = 10]. Also defines the terminal exclusion zone for interior scanning. Interior matches always require the full adapter length.
+    * `minFragLen`: (optional) fragments shorter than this after splitting are discarded [default = 100].
+    * `platform`: (optional) `ONT` (default), `CLR`, or `HIFI`. Parsed and validated, so an unrecognised value is rejected, but it selects no behaviour: all three produce identical output. Retained for command-line compatibility, and because falling error rates may justify error-rate-dependent behaviour in future.
+    * **Terminal clipping** removes adapter residuals from both the 5′ end (forward orientation only) and 3′ end (all orientations). Partial overlaps down to `minOverlap` are accepted because the adapter may hang off the read end.
+    * **Chimera splitting** scans the read interior for full-length adapter matches using 6-mer seeding and edit-distance verification. Partial interior matches are rejected - requiring the full adapter length prevents false-positive splits in high-error-rate reads. Each split fragment's ends are re-clipped immediately to remove junction residuals. Fragments are named `@readname/split1of2`, `@readname/split2of2`, etc.
+    * Uses **edit distance** rather than Hamming distance, correctly handling the indel-dominated error profile of ONT R9/R10 and PacBio CLR chemistries. For adapter lengths ≤ 64 bp the edit distance is computed with Myers' bit-parallel algorithm (O(n), zero allocation); longer adapters use Wagner-Fischer DP with reusable per-thread scratch arrays. Terminal scans are further accelerated by a 6-mer pre-filter that skips adapters sharing no k-mer with the read's terminal region before invoking edit distance.
+    * **Single-end mode only.** Raises an error if invoked in paired-end mode.
+    * Recommended pipeline: `LONGREADTRIM:<fasta>:<errorRate>:<minOverlap>:<minFragLen>:<platform>  MINLEN:<length>`
+    * Example: `LONGREADTRIM:adapters/ONT-LSK114.fa:0.10:10:100:ONT` - ONT R10.4.1 / Kit 14 reads.
+    * Example: `LONGREADTRIM:adapters/PacBio-Sequel.fa:0.05:10:100:HIFI` - PacBio HiFi / CCS reads.
+    * Example: `LONGREADTRIM:adapters/PacBio-RSII.fa:0.15:10:100:CLR` - PacBio CLR reads.
+    * Trimmomatic ships adapter files for the most common long-read platforms in the `adapters/` directory:
+        * `adapters/ONT-LSK108-LSK110.fa` - Oxford Nanopore SQK-LSK108, LSK109, LSK110 (R9.4 / R9.4.1). `maxErrorRate` `0.15`, `platform` `ONT`.
+        * `adapters/ONT-LSK112.fa` - Oxford Nanopore SQK-LSK112 (R10.3). `maxErrorRate` `0.10`, `platform` `ONT`.
+        * `adapters/ONT-LSK114.fa` - Oxford Nanopore SQK-LSK114, LSK114-24 (R10.4.1 / Kit 14). `maxErrorRate` `0.10`, `platform` `ONT`.
+        * `adapters/ONT-Rapid.fa` - Oxford Nanopore RAD004, RAD114, RBK004, RBK114 (Rapid kits). `maxErrorRate` `0.15` (R9) / `0.10` (R10), `platform` `ONT`.
+        * `adapters/ONT-cDNA.fa` - Oxford Nanopore SQK-PCS109, PCS114 (direct cDNA / PCR-cDNA). `maxErrorRate` `0.15` (R9) / `0.10` (R10), `platform` `ONT`.
+        * `adapters/PacBio-RSII.fa` - PacBio RS II, SMRTbell adapter + C2 sequencing primer. `maxErrorRate` `0.15`, `platform` `CLR`.
+        * `adapters/PacBio-Sequel.fa` - PacBio Sequel, SequelII, SequelIIe, Revio, ETK2.0, SMRTbell adapter + C2 primer. `maxErrorRate` `0.05` (HiFi/CCS) / `0.15` (CLR), `platform` `HIFI` or `CLR`.
+    * **Note:** Adapter chemistry evolves with each new kit generation. For kits not listed above, consult your platform's official documentation or community-curated sources such as [Porechop](https://github.com/rrwick/Porechop/blob/master/porechop/adapters.py) (ONT) and the [PacBio SMRTbell adapter documentation](https://www.pacb.com/documentation/).
+
 * `TOPHRED33`
 
 * `TOPHRED64`
@@ -315,7 +413,11 @@ The thresholds used are a simplified log-likelihood approach. Each matching base
 
 ## License Note
 
-While the software is licensed under the GPL, the adapter sequences are *not* included in the GPL part, but owned by and used with permission of Illumina. Oligonucleotide sequences © 2023 Illumina, Inc. All rights reserved.
+While the software is licensed under the GPL, the bundled adapter sequences are not all covered under that same license, and come from different sources:
+
+* **Illumina** adapter sequences (`adapters/TruSeq*.fa`, `adapters/NexteraPE-PE.fa`) are owned by and used with permission of Illumina. Oligonucleotide sequences © 2023 Illumina, Inc. All rights reserved.
+* **Oxford Nanopore Technologies (ONT)** adapter/primer sequences (`adapters/ONT-*.fa`) originate from the community-maintained, GPL-3.0-licensed [Porechop](https://github.com/rrwick/Porechop) project, whose adapter list was reviewed with direct input from Oxford Nanopore staff; they are redistributed here under Porechop's own GPL license, compatible with Trimmomatic's.
+* **PacBio** adapter/primer sequences (`adapters/PacBio-*.fa`) are public reference sequences from NCBI GenBank Third-Party Annotation accessions (e.g. NGB00972.1, NGB00973.1), maintained for exactly this kind of adapter screening use.
 
 ---
 

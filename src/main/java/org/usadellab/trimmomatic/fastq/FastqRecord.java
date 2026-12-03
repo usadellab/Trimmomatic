@@ -62,6 +62,27 @@ public class FastqRecord {
 		this.barcodeLabel = base.barcodeLabel;
 	}
 
+	/**
+	 * View constructor with an explicit name override. Used by UmiExtractTrimmer
+	 * to append the extracted UMI to the read name without materialising the
+	 * sequence or quality substrings.
+	 */
+	public FastqRecord(FastqRecord base, int headPos, int length, String nameOverride) {
+		this(base, headPos, length);
+		this.name = nameOverride;
+	}
+
+	/**
+	 * View constructor with explicit name and comment overrides. Used by
+	 * LongReadTrimmer so that the '+' quality header matches the renamed '@'
+	 * sequence header, keeping output valid for strict FASTQ parsers.
+	 */
+	public FastqRecord(FastqRecord base, int headPos, int length, String nameOverride, String commentOverride) {
+		this(base, headPos, length);
+		this.name = nameOverride;
+		this.comment = commentOverride;
+	}
+
 	public FastqRecord(FastqRecord base, String sequence, String quality, int phredOffset) {
 		this.sequence = sequence;
 		this.quality = quality;

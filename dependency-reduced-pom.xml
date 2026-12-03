@@ -3,7 +3,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>org.usadellab</groupId>
   <artifactId>trimmomatic</artifactId>
-  <version>0.41</version>
+  <version>0.42</version>
   <build>
     <resources>
       <resource>
@@ -12,6 +12,37 @@
       </resource>
     </resources>
     <plugins>
+      <plugin>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>git-revision</id>
+            <phase>initialize</phase>
+            <goals>
+              <goal>run</goal>
+            </goals>
+            <configuration>
+              <exportAntProperties>true</exportAntProperties>
+              <target>
+                <exec>
+                  <arg />
+                  <arg />
+                  <arg />
+                </exec>
+                <exec>
+                  <arg />
+                  <arg />
+                </exec>
+                <condition>
+                  <not>
+                    <equals />
+                  </not>
+                </condition>
+              </target>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
       <plugin>
         <artifactId>maven-surefire-plugin</artifactId>
         <version>3.3.0</version>

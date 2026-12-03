@@ -24,7 +24,22 @@ public class Trimmomatic {
 			Properties props = new Properties();
 			props.load(is);
 
-			System.out.println(props.getProperty("version"));
+			String version = props.getProperty("version");
+			String hash    = props.getProperty("build.hash", "");
+			String dirty   = props.getProperty("build.dirty", "false");
+
+			// The placeholder is only substituted when the git-commit-id plugin runs
+			// successfully.  If it didn't (source tarball, no git history, etc.) the
+			// raw Maven placeholder string is left in the file — skip it in that case.
+			StringBuilder sb = new StringBuilder(version);
+			if (!hash.isEmpty() && !hash.startsWith("${")) {
+				sb.append('+').append(hash);
+				if ("true".equalsIgnoreCase(dirty)) {
+					sb.append("-dirty");
+				}
+			}
+
+			System.out.println(sb);
 		} catch (Exception e) {
 			throw new RuntimeException("Unable to determine version", e);
 		}
@@ -53,6 +68,20 @@ public class Trimmomatic {
 		Trimmer trimmers[] = trimmerList.toArray(new Trimmer[0]);
 
 		return trimmers;
+	}
+
+	/**
+	 * Parses a single whitespace-separated step-list string (e.g. the value of
+	 * -pe1steps/-pe2steps) into a Trimmer array. An empty/blank string yields a
+	 * zero-length array (pure passthrough for that mate), matching how an empty
+	 * trailing step list behaves.
+	 */
+	static Trimmer[] createTrimmersFromString(Logger logger, String stepsStr) throws IOException {
+		if (stepsStr == null || stepsStr.trim().isEmpty())
+			return new Trimmer[0];
+
+		List<String> tokens = Arrays.asList(stepsStr.trim().split("\\s+"));
+		return createTrimmers(logger, tokens.iterator());
 	}
 
 	static String trimExtension(String filename) {

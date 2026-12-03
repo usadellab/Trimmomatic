@@ -1,6 +1,8 @@
 package org.usadellab.trimmomatic.threading.trimlog;
 
+import java.io.BufferedOutputStream;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.util.concurrent.Future;
@@ -9,13 +11,13 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.usadellab.trimmomatic.threading.BlockOfRecords;
 import org.usadellab.trimmomatic.threading.ExceptionHolder;
 
-public abstract class TrimLogCollector {
+public abstract class TrimLogCollector implements AutoCloseable {
 	public static TrimLogCollector makeTrimLogCollector(boolean useWorker, int threads, File trimLog,
 			ExceptionHolder exceptionHolder) throws IOException {
 		if (trimLog == null)
 			return null;
 
-		PrintStream trimLogStream = new PrintStream(trimLog);
+		PrintStream trimLogStream = new PrintStream(new BufferedOutputStream(new FileOutputStream(trimLog), 32768));
 
 		if (useWorker)
 			return new SelfThreadedTrimLogCollector(trimLogStream, threads * 5, exceptionHolder);
