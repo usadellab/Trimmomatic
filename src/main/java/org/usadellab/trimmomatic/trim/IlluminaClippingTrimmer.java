@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.ListIterator;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -569,62 +568,18 @@ public class IlluminaClippingTrimmer implements Trimmer {
 		}
 
 		private float calculateMaximumRange(float vals[]) {
-			List<Float> merges = new ArrayList<Float>();
-			float total = 0;
+			// Kadane: best sum over any contiguous run, 0 if every run is negative.
+			// The earlier pairwise merge missed optima that bridge two or more gaps (issue #95).
+			float best = 0;
+			float current = 0;
 
 			for (float val : vals) {
-				if ((total > 0 && val < 0) || (total < 0 && val > 0)) {
-					merges.add(total);
-					total = val;
-				} else
-					total += val;
-			}
-			merges.add(total);
-
-			boolean scanAgain = true;
-
-			while (merges.size() > 0 && scanAgain) {
-				ListIterator<Float> mergeIter = merges.listIterator();
-				scanAgain = false;
-
-				while (mergeIter.hasNext()) {
-					float val = mergeIter.next();
-
-					if (val < 0) {
-						mergeIter.previous();
-						if (mergeIter.hasPrevious()) {
-							float prev = mergeIter.previous();
-							mergeIter.next();
-							mergeIter.next();
-
-							if (mergeIter.hasNext()) {
-								float next = mergeIter.next();
-
-								if ((prev > -val) && (next > -val)) {
-									mergeIter.remove();
-									mergeIter.previous();
-									mergeIter.remove();
-									mergeIter.previous();
-									mergeIter.set(prev + val + next);
-
-									scanAgain = true;
-								} else
-									mergeIter.previous();
-							}
-						} else
-							mergeIter.next();
-					}
-				}
-
+				current = Math.max(0, current + val);
+				if (current > best)
+					best = current;
 			}
 
-			float max = 0;
-			for (float val : merges) {
-				if (val > max)
-					max = val;
-			}
-
-			return max;
+			return best;
 		}
 	}
 

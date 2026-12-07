@@ -114,6 +114,7 @@ Version 0.43: Feature: UMILONGREADEXTRACT trimmer: generic UMI extractor for ONT
               Feature: UMIINDEXMERGE trimmer: merges a UMI from a separate index-read FASTQ into the read name (Illumina xGen UDI-UMI); safe in symmetric paired-end mode
               Feature: ORIENT trimmer: puts long reads on a common strand by locating a known anchor sequence and reverse-complementing the reads carrying it on the opposite strand. Single-end only
               Fix: -validatePairs now stops with an error on a mismatched pair
+              Fix: ILLUMINACLIP simple mode now scores an adapter alignment by its best contiguous stretch. The old merge could not bridge two or more mismatch clusters and underscored such alignments, so some real adapter hits stayed below the threshold (issue #95). Affected reads are now clipped, about 1 per million read pairs on a NovaSeq WGS library
               Fix: UMIDIMERCORRECT documentation gave 14bp as the scCOLOR-seq UMI length. The correct length is 16bp, matching the protocol authors' own tooling
               Docs: UMIDIMERCORRECT now states its input precondition. Barcode and UMI must be the leading bases. Raw scCOLOR-seq reads do not meet this
               Docs: README UMI section reorganised with a platform/protocol to step decision table
