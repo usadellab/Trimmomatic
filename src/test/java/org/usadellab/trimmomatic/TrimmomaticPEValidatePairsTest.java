@@ -1,6 +1,7 @@
 package org.usadellab.trimmomatic;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.File;
@@ -46,7 +47,8 @@ public class TrimmomaticPEValidatePairsTest {
 		File r1 = writeFastq("r1.fq", "read1/1", "read2/1", "read3/1");
 		File r2 = writeFastq("r2.fq", "read1/2", "read3/2", "read2/2");
 
-		assertThrows(RuntimeException.class, () -> run(r1, r2, threads));
+		RuntimeException ex = assertThrows(RuntimeException.class, () -> run(r1, r2, threads));
+		assertEquals("Pair validation failed, the input files are not in the same order", ex.getMessage());
 	}
 
 	@ParameterizedTest
