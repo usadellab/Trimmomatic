@@ -106,34 +106,47 @@ public class TrimmomaticPE extends Trimmomatic {
 			List<FastqRecord> recs1 = null;
 			List<FastqRecord> recs2 = null;
 
+			long count1 = 0, count2 = 0;
+
 			while (!done) {
-				boolean done1 = false, done2 = false;
+				recs1 = null;
+				while (recs1 == null)
+					recs1 = parser1.poll();
 
-				if (!done1) {
-					recs1 = null;
-					while (recs1 == null)
-						recs1 = parser1.poll();
+				recs2 = null;
+				while (recs2 == null)
+					recs2 = parser2.poll();
 
-					done1 = recs1.size() == 0;
-				}
-				if (!done2) {
-					recs2 = null;
-					while (recs2 == null)
-						recs2 = parser2.poll();
+				boolean done1 = recs1.size() == 0;
+				boolean done2 = recs2.size() == 0;
 
-					done2 = recs2.size() == 0;
-				}
+				count1 += recs1.size();
+				count2 += recs2.size();
 
 				done = done1 && done2;
 
-				if (pairingValidator != null && !pairingValidator.validatePairs(recs1, recs2)) {
-					// Register it with the holder first: the background writers only stop
-					// waiting for more blocks once the holder carries an exception.
-					RuntimeException ex = new RuntimeException(
-							"Pair validation failed, the input files are not in the same order");
-					exceptionHolder.setException(ex);
-					throw ex;
+				// A parser signals the end of its input only once (the threaded parser puts
+				// a single empty block on its queue), so polling an ended side again would
+				// wait forever. Stop as soon as one side ends before the other. The longer
+				// input's extra reads can also fit in its last block, then both sides end
+				// on the same pass and only the totals differ.
+				if (done1 != done2 || (done && count1 != count2)) {
+					String msg;
+					if (done1 && !done2)
+						msg = "the forward (R1) input ended after " + count1
+								+ " reads, the reverse (R2) input has more";
+					else if (done2 && !done1)
+						msg = "the reverse (R2) input ended after " + count2
+								+ " reads, the forward (R1) input has more";
+					else
+						msg = "the forward (R1) input has " + count1 + " reads, the reverse (R2) input has "
+								+ count2;
+
+					throw stopRun(exceptionHolder, "Input files have different numbers of reads: " + msg);
 				}
+
+				if (pairingValidator != null && !pairingValidator.validatePairs(recs1, recs2))
+					throw stopRun(exceptionHolder, "Pair validation failed, the input files are not in the same order");
 
 				BlockOfRecords bor = new BlockOfRecords(recs1, recs2);
 				BlockOfWork work = new BlockOfWork(logger, trimmers, trimmers1, trimmers2, bor, done, true,
@@ -175,6 +188,26 @@ public class TrimmomaticPE extends Trimmomatic {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Stops processPipeline on bad input. Closing the background workers rethrows the
+	 * exception held by the ExceptionHolder, and try-with-resources adds each one as
+	 * suppressed to the exception in flight. Throwing the held exception itself fails
+	 * with "Self-suppression not permitted", which hides the message, so this is a
+	 * separate exception with suppression turned off, the copies would only repeat it.
+	 */
+	private static class PairedInputException extends RuntimeException {
+		PairedInputException(String message) {
+			super(message, null, false, true);
+		}
+	}
+
+	private static RuntimeException stopRun(ExceptionHolder exceptionHolder, String message) {
+		// Register it with the holder first: the background writers only stop
+		// waiting for more blocks once the holder carries an exception.
+		exceptionHolder.setException(new RuntimeException(message));
+		return new PairedInputException(message);
 	}
 
 	public void process(File input1, File input2, boolean interleaved, File output1P, File output1U, File output2P,
