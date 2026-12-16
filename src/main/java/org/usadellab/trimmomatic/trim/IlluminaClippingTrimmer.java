@@ -584,22 +584,22 @@ public class IlluminaClippingTrimmer implements Trimmer {
 	}
 
 	class IlluminaShortClippingSeq extends IlluminaClippingSeq {
-		private long mask;
+		// masks[j] covers the adapter bases left from position j, so the padding in pack[j]
+		// is never compared.
+		private long[] masks;
 
 		IlluminaShortClippingSeq(String name, String seq) {
 			super(name, seq);
 			logger.infoln("Using Short Clipping Sequence: '" + seq + "'");
 
-			this.mask = calcSingleMask(seq.length());
 			pack = packSeqExternal(seq);
+			masks = new long[pack.length];
+			for (int j = 0; j < masks.length; j++)
+				masks[j] = calcSingleMask(seq.length() - j);
 		}
 		
 		IlluminaShortClippingSeq(String seq) {
 			this("Unknown", seq);
-		}
-
-		public long getMask() {
-			return mask;
 		}
 
 		public Integer readsSeqCompare(FastqRecord rec) {
@@ -615,16 +615,19 @@ public class IlluminaClippingTrimmer implements Trimmer {
 			Set<Integer> offsetSet = new TreeSet<Integer>();
 
 			long packClip[] = getPack();
-			long mask = getMask();
 
 			int packRecMax = packRec.length - minSequenceOverlap;
 			int packClipMax = packClip.length - minSequenceOverlap;
 
 			for (int i = 0; i < packRecMax; i++) {
-				long comboMask = calcSingleMask(packRec.length - i) & mask;
+				long recMask = calcSingleMask(packRec.length - i);
 
-				for (int j = 0; j < packClipMax; j++) {
-					int diff = Long.bitCount((packRec[i] ^ packClip[j]) & comboMask);
+				// The seed is the whole overlap. Past the read start it begins at the first
+				// adapter base, otherwise mismatches before position j would be ignored.
+				int clipMax = i == 0 ? packClipMax : Math.min(packClipMax, 1);
+
+				for (int j = 0; j < clipMax; j++) {
+					int diff = Long.bitCount((packRec[i] ^ packClip[j]) & recMask & masks[j]);
 
 					if (diff <= seedMax) {
 						int offset = i - j;

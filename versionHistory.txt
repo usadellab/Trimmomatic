@@ -117,6 +117,7 @@ Version 0.43: Feature: UMILONGREADEXTRACT trimmer: generic UMI extractor for ONT
               Fix: PE inputs with different numbers of reads now stop with an error. Before, the run hung forever with more than one thread, and with one thread it dropped the longer input's extra reads and reported success
               Fix: with more than one thread, the -validatePairs error printed "Self-suppression not permitted" instead of its message
               Fix: ILLUMINACLIP simple mode now scores an adapter alignment by its best contiguous stretch. The old merge could not bridge two or more mismatch clusters and underscored such alignments, so some real adapter hits stayed below the threshold (issue #95). Affected reads are now clipped, about 1 per million read pairs on a NovaSeq WGS library
+              Fix: ILLUMINACLIP missed some hits of adapters under 16 bases (#96)
               Fix: UMIDIMERCORRECT documentation gave 14bp as the scCOLOR-seq UMI length. The correct length is 16bp, matching the protocol authors' own tooling
               Build: commons-compress updated to 1.28.0
               Docs: UMIDIMERCORRECT now states its input precondition. Barcode and UMI must be the leading bases. Raw scCOLOR-seq reads do not meet this
