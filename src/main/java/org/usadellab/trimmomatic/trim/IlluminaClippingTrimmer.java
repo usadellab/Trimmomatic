@@ -669,7 +669,7 @@ public class IlluminaClippingTrimmer implements Trimmer {
 				long comboMask = calcSingleMask(packRec.length - i) & mask;
 
 				for (int j = 0; j < packClipMax; j++) {
-					int diff = Long.bitCount((packRec[i] ^ packClip[j]) & comboMask);
+					int diff = Long.bitCount((packRec[i] ^ packClip[j]) & comboMask & calcSingleMask(packClip.length - j));
 
 					if (diff <= seedMax) {
 						int offset = i - j;
