@@ -111,4 +111,24 @@ public class MaximumInformationTrimmerTest {
 		// Should trim the low quality part aggressively.
 		assertTrue(result.getSequence().length() <= 100);
 	}
+
+	@Test
+	public void testMaxInfoLowStrictness() {
+		// The length score is far larger than the quality score here. It used to
+		// overflow, which left one base of every read.
+		MaximumInformationTrimmer trimmer = new MaximumInformationTrimmer("200:0.05");
+		FastqRecord rec = new FastqRecord("head", makeSequence(250), "", makeQuality('?', 250), 33); // Q30
+
+		assertEquals(250, trimmer.processRecord(rec).getLength());
+	}
+
+	@Test
+	public void testMaxInfoLongTarget() {
+		// Read of 1500bp at Q40 followed by 1500bp at Q5
+		MaximumInformationTrimmer trimmer = new MaximumInformationTrimmer("1000:0.5");
+		String qual = makeQuality('I', 1500) + makeQuality('&', 1500);
+		FastqRecord rec = new FastqRecord("head", makeSequence(3000), "", qual, 33);
+
+		assertEquals(1500, trimmer.processRecord(rec).getLength());
+	}
 }

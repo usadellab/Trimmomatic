@@ -34,7 +34,7 @@ public class MaximumInformationTrimmer extends AbstractSingleRecordTrimmer {
     // Normalisation helpers
 
     private static double calcNormalization(double[] array, int margin) {
-        double maxVal = array[0];
+        double maxVal = Math.abs(array[0]);
         for (int i = 1; i < array.length; i++) {
             double val = Math.abs(array[i]);
             if (val > maxVal) {
@@ -64,13 +64,15 @@ public class MaximumInformationTrimmer extends AbstractSingleRecordTrimmer {
         double[] lengthScoreTmp = new double[capacity];
         for (int i = 0; i < capacity; i++) {
             // Unique weighting: logistic function on difference between length and parLength
-            double pow1    = Math.exp(parLength - i - 1);
-            double unique  = Math.log(1.0 / (1.0 + pow1));
+            // (rearranged so that exp() cannot overflow for long target lengths)
+            double missing = parLength - i - 1;
+            double unique  = -Math.max(missing, 0) - Math.log1p(Math.exp(-Math.abs(missing)));
             // Coverage weighting: length diluted by strictness
             double coverage = Math.log(i + 1) * (1 - strictness);
             lengthScoreTmp[i] = unique + coverage;
         }
-        double normRatio = Math.max(
+        // The smaller ratio leaves room for the larger of the two score arrays.
+        double normRatio = Math.min(
                 calcNormalization(lengthScoreTmp, capacity * 2),
                 calcNormalization(qualProbTmp,    capacity * 2));
         return new ScoreArrays(
